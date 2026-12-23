@@ -48,6 +48,23 @@ function commit(next, { message } = {}) {
   if (notes.length) toast(notes.join(' · '));
 }
 
+// 브라우저 기본 confirm은 휴대폰·앱 안 화면에서 막히기도 해서, 화면 안 대화상자로 묻는다.
+function ask(message) {
+  return new Promise((resolve) => {
+    const dlg = $('#ask');
+    if (!dlg || typeof dlg.showModal !== 'function') { resolve(window.confirm(message)); return; }
+    $('#ask-text').textContent = message;
+    $('#ask-yes').textContent = t('common.yes');
+    $('#ask-no').textContent = t('common.no');
+    const done = (value) => () => { dlg.close(); resolve(value); };
+    $('#ask-yes').onclick = done(true);
+    $('#ask-no').onclick = done(false);
+    dlg.oncancel = () => resolve(false);
+    dlg.showModal();
+    $('#ask-no').focus();
+  });
+}
+
 let toastTimer = null;
 function toast(msg) {
   const el = $('#toast');
@@ -389,7 +406,7 @@ function showError(form, msg) {
   if (el) { el.textContent = msg; el.hidden = false; }
 }
 
-document.addEventListener('click', (ev) => {
+document.addEventListener('click', async (ev) => {
   const el = ev.target.closest('[data-action]');
   if (!el || el.matches('input[type=checkbox], input[type=file], input[type=date]')) return;
   const { action, id } = el.dataset;
@@ -412,8 +429,8 @@ document.addEventListener('click', (ev) => {
     case 'start-complete': completing = id; render(); $('textarea[name=learned]')?.focus(); break;
     case 'cancel-complete': completing = null; render(); break;
     case 'reopen': commit(S.reopenQuest(state, id)); break;
-    case 'delete-quest': if (confirm(t('quest.confirmDelete'))) commit(S.deleteQuest(state, id)); break;
-    case 'delete-habit': if (confirm(t('habit.confirmDelete'))) commit(S.deleteHabit(state, id)); break;
+    case 'delete-quest': if (await ask(t('quest.confirmDelete'))) commit(S.deleteQuest(state, id)); break;
+    case 'delete-habit': if (await ask(t('habit.confirmDelete'))) commit(S.deleteHabit(state, id)); break;
     case 'copy-buddy': {
       const q = state.quests.find((x) => x.id === id);
       if (q) copyText(studyBuddyPrompt(q, el.dataset.role, t));
@@ -424,10 +441,10 @@ document.addEventListener('click', (ev) => {
     case 'export': download(`jeonin-quest-backup-${d}.json`, store.makeBackup(state), 'application/json'); break;
     case 'report': download(`jeonin-quest-report-${d}.md`, weeklyReport(state, d, t), 'text/markdown'); break;
     case 'demo':
-      if (confirm(t('settings.demoConfirm'))) { commit(S.sanitizeState(demoState(d, state.profile.lang))); }
+      if (await ask(t('settings.demoConfirm'))) { commit(S.sanitizeState(demoState(d, state.profile.lang))); }
       break;
     case 'reset':
-      if (confirm(t('settings.resetConfirm'))) { const lang = state.profile.lang; commit(S.setProfile(store.clear(), { lang })); }
+      if (await ask(t('settings.resetConfirm'))) { const lang = state.profile.lang; commit(S.setProfile(store.clear(), { lang })); }
       break;
     default: break;
   }
@@ -442,7 +459,7 @@ document.addEventListener('change', async (ev) => {
   else if (action === 'import' && el.files?.[0]) {
     try {
       const next = store.parseBackup(await el.files[0].text());
-      if (confirm(t('settings.importConfirm'))) {
+      if (await ask(t('settings.importConfirm'))) {
         t = makeT(next.profile.lang);
         commit(next, { message: t('settings.importDone') });
       }

@@ -55,6 +55,8 @@ export default {
   'quest.aiRole': 'AI를 어떻게 썼나요?',
   'quest.ai.none': '쓰지 않음', 'quest.ai.tutor': '질문을 받으며 스스로 풀었음', 'quest.ai.answer': '답을 받아 옴',
   'quest.confirm': '마쳤어요',
+  'common.yes': '네',
+  'common.no': '아니요',
   'quest.cancel': '취소',
   'quest.reopen': '다시 열기',
   'quest.delete': '지우기',

@@ -54,6 +54,8 @@ export default {
   'quest.aiRole': 'How did you use AI?',
   'quest.ai.none': 'Not at all', 'quest.ai.tutor': 'It asked me questions and I worked it out', 'quest.ai.answer': 'It gave me the answers',
   'quest.confirm': 'Done',
+  'common.yes': 'Yes',
+  'common.no': 'No',
   'quest.cancel': 'Cancel',
   'quest.reopen': 'Reopen',
   'quest.delete': 'Delete',

@@ -108,3 +108,8 @@ form.complete { display: grid; gap: 8px; border-top: 1px dashed var(--line); pad
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 @media (min-width: 900px) { .toast { bottom: 24px; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+.ask { border: 1px solid var(--line, #ccc); border-radius: 16px; padding: 20px; max-width: min(420px, calc(100% - 32px)); background: var(--bg); color: var(--fg); }
+.ask::backdrop { background: rgb(0 0 0 / .45); }
+.ask p { margin: 0 0 16px; }
+.ask .row { display: flex; gap: 8px; justify-content: flex-end; }
