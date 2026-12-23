@@ -1,0 +1,12 @@
+{
+  "name": "jeonin-quest",
+  "version": "0.1.0",
+  "description": "독학·습관·인성·통섭을 AI와 함께 키우는 게임형 전인 성장 프로그램. 계정 없이 브라우저에서 바로 씁니다.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "serve": "python3 -m http.server 8080"
+  },
+  "engines": { "node": ">=20" }
+}

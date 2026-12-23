@@ -1,0 +1,11 @@
+{
+  "name": "전인 퀘스트 · Whole Person Quest",
+  "short_name": "전인 퀘스트",
+  "description": "독학·습관·인성을 AI와 함께 키우는 성장 게임",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f7f6f2",
+  "theme_color": "#2f4f8f",
+  "lang": "ko",
+  "icons": [{ "src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

@@ -1,0 +1,5 @@
+node_modules/
+.DS_Store
+# 개인 백업 파일은 올리지 않습니다
+jeonin-quest-backup-*.json
+jeonin-quest-report-*.md
