@@ -2,6 +2,8 @@
 export default {
   'app.name': 'Whole Person Quest',
   'app.tagline': 'A growth game for self-study, habits and character, with AI as a study partner',
+  'app.portfolio': 'Oh Hyeongeun · Web apps',
+  'app.theme': 'Toggle theme',
   'app.skip': 'Skip to content',
   'app.level': 'Level {level}',
   'app.xpToNext': '{n} XP to next level',

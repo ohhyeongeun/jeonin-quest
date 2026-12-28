@@ -3,6 +3,8 @@
 export default {
   'app.name': '전인 퀘스트',
   'app.tagline': '독학·습관·인성을 AI와 함께 키우는 성장 게임',
+  'app.portfolio': '오현근 · 웹앱',
+  'app.theme': '테마 전환',
   'app.skip': '본문으로 건너뛰기',
   'app.level': '레벨 {level}',
   'app.xpToNext': '다음 레벨까지 {n} XP',

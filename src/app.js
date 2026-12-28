@@ -18,6 +18,21 @@ const TAB_ICONS = { today: '☀️', quests: '🗺️', habits: '🔁', reflect:
 let state = store.load() || S.createState();
 if (!store.load()) state = S.setProfile(state, { lang: pickLanguage(null, navigator.languages || [navigator.language]) });
 let t = makeT(state.profile.lang);
+// Match the portfolio theme on the same origin, without touching learning records.
+function applyTheme() {
+  try {
+    const saved = localStorage.getItem('ohg-theme');
+    if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
+  } catch { /* storage may be disabled */ }
+}
+applyTheme();
+function toggleTheme() {
+  const current = document.documentElement.dataset.theme ||
+    (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  const next = current === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem('ohg-theme', next); } catch { /* session-only theme */ }
+}
 let tab = TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'today';
 let completing = null; // 마치기 폼을 연 퀘스트 id
 let lastAchievements = new Set(evaluateAchievements(state, computeStats(state)).filter((a) => a.earned).map((a) => a.id));
@@ -100,6 +115,8 @@ function render() {
   document.documentElement.lang = state.profile.lang;
   document.title = `${t('app.name')} · ${t('app.tagline')}`;
   const stats = computeStats(state);
+  $('#shell').innerHTML = `<div class="site-shell-inner"><a class="site-home" href="https://ohhyeongeun.github.io/"><strong>${esc(t('app.portfolio'))}</strong><span> / Agent Academy</span></a><button type="button" class="theme-btn" data-action="theme" aria-label="${esc(t('app.theme'))}" title="${esc(t('app.theme'))}">◐</button></div>`;
+  $('.skip').textContent = t('app.skip');
   $('#header').innerHTML = renderHeader(stats);
   $('#nav').innerHTML = TABS.map((id) => `
     <button type="button" class="tab${id === tab ? ' active' : ''}" data-action="tab" data-tab="${id}" ${id === tab ? 'aria-current="page"' : ''}>
@@ -220,13 +237,18 @@ function viewQuests() {
   const lang = state.profile.lang;
   const pathway = pathwayProgress(state.quests);
   const next = pathway.find(p => !p.done);
+  const finished = pathway.filter(p => p.done).length;
   return `
-    <section aria-labelledby="h-academy" class="card"><h2 id="h-academy">${esc(t('academy.title'))}</h2>
-      <p>${esc(t('academy.intro'))}</p><p>${esc(t('academy.progress', {n:pathway.filter(p=>p.done).length}))}</p>
+    <section aria-labelledby="h-academy" class="academy-panel">
+      <p class="academy-kicker">Agent Academy</p>
+      <h2 id="h-academy">${esc(t('academy.title'))}</h2>
+      <p class="academy-intro">${esc(t('academy.intro'))}</p>
+      <div class="academy-progress"><p>${esc(t('academy.progress', {n:finished}))}</p>
+      <div class="bar" role="progressbar" aria-label="${esc(t('academy.progress',{n:finished}))}" aria-valuemin="0" aria-valuemax="6" aria-valuenow="${finished}"><span style="width:${finished/6*100}%"></span></div></div>
+      <div class="actions wrap">${next && !next.started ? `<button type="button" class="primary" data-action="add-template" data-id="${next.id}">${esc(t('academy.next'))}</button>` : ''}
+      <button type="button" data-action="academy-prompt">${esc(t('academy.prompt'))}</button></div>
       <p class="muted">${esc(t('academy.rubric'))}</p>
-      <ol>${ACADEMY.map(e=>{const p=pathway.find(v=>v.id===e.id), tx=e[lang]||e.ko;return `<li><strong>${esc(tx.title)}</strong> — ${esc(t(p.done?'academy.done':p.started?'academy.started':'academy.pending'))}</li>`;}).join('')}</ol>
-      ${next && !next.started ? `<button type="button" class="primary" data-action="add-template" data-id="${next.id}">${esc(t('academy.next'))}</button>` : ''}
-      <button type="button" data-action="academy-prompt">${esc(t('academy.prompt'))}</button>
+      <ol class="academy-stages">${ACADEMY.map((e,i)=>{const p=pathway.find(v=>v.id===e.id), tx=e[lang]||e.ko, status=p.done?'done':p.started?'started':'pending';return `<li class="academy-stage" data-state="${status}"><span class="stage-index">${String(i+1).padStart(2,'0')}</span><strong>${esc(tx.title.replace(/^\d+\s*·\s*/, ''))}</strong><span class="stage-status">${esc(t('academy.'+status))}</span></li>`;}).join('')}</ol>
       <details><summary>${esc(t('academy.sources'))}</summary><p><a href="https://www.snufixers.com/#Activities" rel="noopener noreferrer">SNU FIXERS</a> · <a href="https://www.mcsa.or.kr/" rel="noopener noreferrer">MCSA</a> · <a href="https://cba.snu.ac.kr/campus/activities/club" rel="noopener noreferrer">SNU clubs</a> · <a href="https://cba.snu.ac.kr/academics/undergraduate/curriculum/03" rel="noopener noreferrer">SNU curriculum</a> · <a href="https://taejae.ac.kr/academics/how-learn" rel="noopener noreferrer">Taejae</a> · <a href="https://www.minerva.edu/four-year-curriculum/" rel="noopener noreferrer">Minerva</a></p></details>
     </section>
     <section aria-labelledby="h-new-q">
@@ -423,6 +445,7 @@ document.addEventListener('click', async (ev) => {
   const { action, id } = el.dataset;
   const d = today();
   switch (action) {
+    case 'theme': toggleTheme(); break;
     case 'tab':
       tab = el.dataset.tab;
       history.replaceState(null, '', `#${tab}`);
