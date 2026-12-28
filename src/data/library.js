@@ -1,3 +1,4 @@
+import { ACADEMY } from './pathway.js';
 // 퀘스트 도서관: 누구나 바로 시작할 수 있는 작은 퀘스트 모음.
 // 새 퀘스트를 더할 때는 ko와 en을 함께 적고, 개인을 특정하는 내용은 넣지 마세요.
 // 순서가 의미 있습니다: 첫 항목은 처음 쓰는 사람에게 권하는 가장 쉬운 퀘스트입니다.
@@ -63,6 +64,7 @@ export const QUEST_LIBRARY = Object.freeze([
     ko: { title: '동네나 학교, 일터를 위한 작은 선행 하나', steps: ['도움이 필요한 곳 하나 찾기 (쓰레기 줍기, 안내, 정리)', '30분 해 보기'] },
     en: { title: 'One small good deed for your neighborhood, school or workplace', steps: ['Find one place that needs help', 'Spend 30 minutes on it'] },
   },
+  ...ACADEMY,
 ]);
 
 export function libraryEntry(id) {
