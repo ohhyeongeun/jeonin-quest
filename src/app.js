@@ -332,11 +332,12 @@ function viewReflect() {
     </details></section>`;
 }
 
+// Keep chart geometry in SVG, but text in normal HTML so translated labels
+// wrap at narrow widths and browser zoom instead of being clipped by viewBox.
 function radarSvg(stats) {
-  const size = 260;
+  const size = 220;
   const c = size / 2;
-  const R = 95;
-  // 레벨에 진행률을 더한 연속값을 그립니다 (XP가 0이면 가운데)
+  const R = 94;
   const val = Object.fromEntries(DOMAIN_IDS.map((d) => { const l = levelFromXp(stats.domainXp[d]); return [d, stats.domainXp[d] > 0 ? l.level - 1 + l.progress + 0.15 : 0]; }));
   const maxLv = Math.max(3, ...Object.values(val));
   const pt = (i, r) => {
@@ -345,12 +346,16 @@ function radarSvg(stats) {
   };
   const rings = [0.25, 0.5, 0.75, 1].map((f) => `<polygon points="${DOMAIN_IDS.map((_, i) => pt(i, R * f).join(',')).join(' ')}" class="ring"/>`).join('');
   const shape = DOMAIN_IDS.map((d, i) => pt(i, (R * val[d]) / maxLv).join(',')).join(' ');
-  const labels = DOMAIN_IDS.map((d, i) => {
-    const [x, y] = pt(i, R + 22);
-    return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" fill="${domainColor(d)}">${esc(t(`domain.${d}`))} Lv${stats.domainLevels[d]}</text>`;
+  const marks = DOMAIN_IDS.map((d,i) => {
+    const [x,y] = pt(i,R);
+    return `<circle cx="${x}" cy="${y}" r="3" fill="${domainColor(d)}"/>`;
   }).join('');
-  return `<svg viewBox="0 0 ${size} ${size}" class="radar" role="img" aria-label="${esc(t('growth.radar'))}: ${DOMAIN_IDS.map((d) => `${t(`domain.${d}`)} ${stats.domainLevels[d]}`).join(', ')}">
-    ${rings}<polygon points="${shape}" class="shape"/>${labels}</svg>`;
+  const labels = DOMAIN_IDS.map((d,i) =>
+    `<div class="radar-label radar-label-${i}" data-domain="${d}" aria-hidden="true"><span>${esc(t(`domain.${d}`))}</span><small>Lv ${stats.domainLevels[d]}</small></div>`).join('');
+  const description = `${t('growth.radar')}: ${DOMAIN_IDS.map((d) => `${t(`domain.${d}`)} ${stats.domainLevels[d]}`).join(', ')}`;
+  return `<div class="radar-layout" role="img" aria-label="${esc(description)}">
+    <svg viewBox="0 0 ${size} ${size}" class="radar" aria-hidden="true">
+      ${rings}<polygon points="${shape}" class="shape"/>${marks}</svg>${labels}</div>`;
 }
 
 function viewGrowth(stats) {
