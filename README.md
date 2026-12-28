@@ -126,3 +126,16 @@ reflect daily, and use AI as a study partner that asks you questions instead of 
 No account, no server, no tracking: everything stays in your browser. Korean and English are included.
 The design rationale, with references (Dewey, Aristotle, Pestalozzi, E. O. Wilson, Self-Determination Theory, Vygotsky and more), is in [docs/PHILOSOPHY.md](docs/PHILOSOPHY.md) (Korean).
 Run `python3 -m http.server` in the folder and open it, or enable GitHub Pages. Tests: `npm test`.
+
+### 브라우저 글자·레이아웃 회귀 검사 / Browser layout regression
+
+기존 Node 단위 테스트와 별도로, 선택적으로 Playwright에서 라이트·다크, 한국어·영어,
+1440/768/390/320px 화면의 성장 지도 6개 축 라벨과 모든 7개 탭에 대해 글자 잘림과 가로 넘침을 검사합니다.
+빈 기록과 가상 예제만 쓰며 기존 사용자 기록을 변경하지 않습니다.
+
+```sh
+python -m pip install playwright
+python -m playwright install chromium
+# 별도 터미널: python -m http.server 8080
+python tests/browser_layout.py http://127.0.0.1:8080/
+```
