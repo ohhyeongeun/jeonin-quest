@@ -7,6 +7,7 @@ import { evaluateAchievements } from './core/achievements.js';
 import { coachTips, weeklyCoachPrompt, studyBuddyPrompt } from './core/coach.js';
 import { weeklyReport } from './core/report.js';
 import { QUEST_LIBRARY, libraryEntry, questFromTemplate } from './data/library.js';
+import { ACADEMY, pathwayProgress, academyPrompt } from './data/pathway.js';
 import { demoState } from './data/demo.js';
 import { LANGUAGES, makeT, pickLanguage } from './i18n/index.js';
 import * as store from './store.js';
@@ -217,7 +218,17 @@ function viewQuests() {
   const active = state.quests.filter((q) => !q.completedAt);
   const done = state.quests.filter((q) => q.completedAt).sort((a, b) => (a.completedAt < b.completedAt ? 1 : -1));
   const lang = state.profile.lang;
+  const pathway = pathwayProgress(state.quests);
+  const next = pathway.find(p => !p.done);
   return `
+    <section aria-labelledby="h-academy" class="card"><h2 id="h-academy">${esc(t('academy.title'))}</h2>
+      <p>${esc(t('academy.intro'))}</p><p>${esc(t('academy.progress', {n:pathway.filter(p=>p.done).length}))}</p>
+      <p class="muted">${esc(t('academy.rubric'))}</p>
+      <ol>${ACADEMY.map(e=>{const p=pathway.find(v=>v.id===e.id), tx=e[lang]||e.ko;return `<li><strong>${esc(tx.title)}</strong> — ${esc(t(p.done?'academy.done':p.started?'academy.started':'academy.pending'))}</li>`;}).join('')}</ol>
+      ${next && !next.started ? `<button type="button" class="primary" data-action="add-template" data-id="${next.id}">${esc(t('academy.next'))}</button>` : ''}
+      <button type="button" data-action="academy-prompt">${esc(t('academy.prompt'))}</button>
+      <details><summary>${esc(t('academy.sources'))}</summary><p><a href="https://www.snufixers.com/#Activities" rel="noopener noreferrer">SNU FIXERS</a> · <a href="https://www.mcsa.or.kr/" rel="noopener noreferrer">MCSA</a> · <a href="https://cba.snu.ac.kr/campus/activities/club" rel="noopener noreferrer">SNU clubs</a> · <a href="https://cba.snu.ac.kr/academics/undergraduate/curriculum/03" rel="noopener noreferrer">SNU curriculum</a> · <a href="https://taejae.ac.kr/academics/how-learn" rel="noopener noreferrer">Taejae</a> · <a href="https://www.minerva.edu/four-year-curriculum/" rel="noopener noreferrer">Minerva</a></p></details>
+    </section>
     <section aria-labelledby="h-new-q">
       <details ${state.quests.length ? '' : 'open'}><summary><h2 id="h-new-q">➕ ${esc(t('quest.new'))}</h2></summary>
       <form data-form="quest" class="stack">
@@ -436,6 +447,7 @@ document.addEventListener('click', async (ev) => {
       if (q) copyText(studyBuddyPrompt(q, el.dataset.role, t));
       break;
     }
+    case 'academy-prompt': copyText(academyPrompt(state.profile.lang)); break;
     case 'copy-prompt': copyText($('#coach-prompt').value); break;
     case 'open-reflection': reflectDate = el.dataset.day; render(); break;
     case 'export': download(`jeonin-quest-backup-${d}.json`, store.makeBackup(state), 'application/json'); break;
